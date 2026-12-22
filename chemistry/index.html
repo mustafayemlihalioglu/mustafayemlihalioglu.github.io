@@ -2,11 +2,22 @@
 <style>
 @font-face{font-family:game;src:url(Jersey.ttf)}*{box-sizing:border-box}body{background:#080d29;color:#fff6db;margin:0;font:17px/1.52 system-ui}main{max-width:990px;margin:auto;padding:16px}nav,footer{display:flex;justify-content:space-between;align-items:center;color:#66efde;font:22px game;letter-spacing:1px}header{background:url(sky.png) center/cover;aspect-ratio:3;display:grid;place-content:center;text-align:center;margin:12px 0 0;container-type:inline-size}h1,h2,h3{font:normal 42px/.95 game;margin:0}h1{font-size:8cqw;text-shadow:0 .5cqw #893955;transform:translateY(-2cqw)}b{color:#ffd15e}h1 b{display:block;font:11cqw/.8 game}section{background:#17214a;border-block:4px solid #505d99;padding:18px 12px 0;text-align:center}#rack{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;margin-top:15px}button,a{cursor:pointer;color:#63f6de;font:24px game}button{background:#101635;border:2px solid #39477c;padding:7px 0;box-shadow:0 4px #050721}button:hover,button:focus-visible,button.sel{border-color:#ffcf62;color:#ffcf62;background:#303459}button:hover svg,.sel svg{transform:translateY(-6px)}svg{display:block;width:70%;margin:6px auto;transition:.2s;image-rendering:pixelated}#rack button{border-bottom:6px solid #6470aa}#rack .done{border-bottom-color:#54edd3}article{border:4px solid #db9d67;background:#fff3d4;color:#141b41;padding:clamp(16px,4vw,38px);box-shadow:0 7px #935578;margin:22px 0}article a{display:inline-block;background:#153953;color:#8bfff1;padding:7px 13px;margin:4px 4px 4px 0;text-decoration:none}article a:hover{background:#47459b}small{font:23px game;color:#933359}h2{margin:10px 0}h3{font-size:29px;color:#ffd15e}p{margin:12px 0}footer button{padding:7px 20px}summary{cursor:pointer;color:#ffcf62;font:26px game}details{margin:25px 0}details a{display:block;margin:10px 0}#score{color:#ffd15e}progress{width:100px;accent-color:#5bf7db}address{font-size:15px;font-style:normal;color:#4a4463} @media(max-width:640px){main{padding:9px}#rack{grid-template-columns:repeat(3,1fr)}#rack button{display:flex;align-items:center;justify-content:center;gap:9px}svg{width:34px;margin:2px}progress{display:none}h2{font-size:34px}nav{font-size:19px}section{padding:10px}article{margin:14px 0}footer button{padding:6px 11px}}
 </style>
-<main><nav>CHEMISTRY LAB <span><progress max=9 value=0></progress> <span id=score></span></span></nav>
-<header><h1>WHY DO WE<b>CLICK?</b></h1></header>
-<section><h3>Choose a flask to explore a poster source</h3><div id=rack></div></section>
-<article aria-live=polite></article><footer><button id=prev>◀ Back</button><span id=page></span><button id=next>Next ▶</button></footer>
-<details><summary>All nine references</summary><div id=list></div></details>
+<style>
+main{max-width:840px}header{display:none}nav{padding:4px 0 14px}h1{font-size:clamp(33px,7vw,55px);transform:none;text-shadow:3px 4px #843763}h1 b{display:inline;font:inherit}
+canvas{display:block;width:100%;image-rendering:pixelated;touch-action:none;cursor:pointer;outline:3px solid #6452aa}
+#controls{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:15px}
+#pad{display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,43px);gap:5px;touch-action:none}
+#pad button{padding:0;touch-action:none;user-select:none}
+#pad button:first-child{grid-column:2}#pad button:nth-child(2){grid-column:1}
+#action{color:#0a1433;background:#66efd6;border-color:#bfffea;padding:10px;min-width:130px;font-size:26px}
+#hint{font:22px game;text-align:center;color:#ffda76;flex:1}
+dialog{width:min(580px,94vw);padding:0;background:#fff3d4;border:4px solid #efb864;color:#101735;max-height:88dvh}dialog::backdrop{background:#060a22ce}article{margin:0;border:0;box-shadow:none}#close{width:100%;position:sticky;bottom:0;padding:12px}summary{color:#62eada}#list a{font-size:23px}button:active{transform:translateY(3px)}@media(max-width:620px){#controls{flex-wrap:wrap}#hint{order:-1;flex-basis:100%;font-size:20px}#action{font-size:23px}main{padding:12px}nav{font-size:17px}details{margin:18px 0}}
+</style>
+<main><nav><h1>WHY DO WE <b>CLICK?</b></h1><span><progress max=9 value=0></progress> <span id=score></span></nav>
+<canvas width="300" height="240" tabindex="0" aria-label="Chemistry laboratory. Tap a flask or move with the arrow keys and press E. All sources are also listed below."></canvas>
+<div id=controls><div id=pad><button aria-label=Up>▲</button><button aria-label=Left>◀</button><button aria-label=Down>▼</button><button aria-label=Right>▶</button></div><div id=hint></div><button id=action>Inspect</button></div>
+<dialog><article></article><button id=close>Return to lab</button></dialog>
+<p style="text-align:center;color:#bec8ee;font-size:15px">Tap a flask to walk over and open it. Use the direction pad or WASD to move, then tap Open or press E.</p><details><summary>Lab notebook · All nine references</summary><div id=list></div></details>
 <footer><a href="https://github.com/mustafayemlihalioglu/mustafayemlihalioglu.github.io/tree/main/chemistry">GitHub ↗</a> HUMAN CONNECTION LAB</footer></main>
 <script>
 const pub=id=>'https://pubmed.ncbi.nlm.nih.gov/'+id+'/',book=id=>'https://www.ncbi.nlm.nih.gov/books/NBK'+id+'/',ebi='https://www.ebi.ac.uk/';
@@ -22,19 +33,74 @@ const data=[
 ['Why does your heart race?','NCBI Bookshelf · Cardiovascular Alterations, chapter 5 · PubChem CID 5816','Adrenaline and epinephrine are two names for C₉H₁₃NO₃. It can increase heart rate and contraction strength during stress. A racing pulse before meeting someone could also reflect the exam you are about to take.',['Read the chapter',book(613064)],['Inspect epinephrine','https://pubchem.ncbi.nlm.nih.gov/compound/5816']]
 ];
 const $=s=>document.querySelector(s),seen=new Set(),colors=['#48e6ce','#e796ff','#ff7895','#ffbe53','#84caff','#91eb80','#ff8a50','#c3aaff','#ffdc51'];
-let current=0;
-data.forEach(([title],i)=>{
-let b=document.createElement('button');b.title=title;b.setAttribute('aria-label',(i+1)+' '+title);
-b.innerHTML='<svg viewBox="0 0 20 22" shape-rendering="crispEdges" aria-hidden="true"><path fill="#b2e9ff" d="M6 1h8v2h-1v6h2v3h2v3h2v5h-2v1H3v-1H1v-5h2v-3h2V9h2V3H6z"/><path fill="#2d3865" d="M9 3h2v7h2v3h2v3h2v3H3v-3h2v-3h2v-3h2z"/><path fill="'+colors[i]+'" d="M5 14h5v-2h3v2h2v2h2v3H3v-3h2zM8 6h2v2H8z"/><path fill="white" d="M6 15h2v2H6zM14 6h2v2h-2zM4 4h1v1H4z"/></svg>0'+(i+1);
-b.onclick=()=>{go(i);if(innerWidth<650)article.scrollIntoView()};$('#rack').append(b);
-$('#list').innerHTML+='<a href="#ref'+(i+1)+'">'+(i+1)+' · '+title+'</a>'
-});
-function go(i){location.hash='ref'+(i+1)}
-function render(){current=/^#ref[1-9]$/.test(location.hash)?Number(location.hash.slice(-1))-1:0;seen.add(current);
-let [title,cite,body,...links]=data[current];
-$('article').innerHTML='<small>POSTER REFERENCE 0'+(current+1)+'</small><h2>'+title+'</h2><address>'+cite+'</address><p>'+body+'</p>'+links.map(([label,url])=>'<a target="_blank" rel="noopener" href="'+url+'">'+label+' ↗</a>').join('');
-Array.from($('#rack').children).forEach((b,i)=>{b.className=(seen.has(i)?'done ':'')+(current===i?'sel':'');b.setAttribute('aria-pressed',String(i===current))});
-$('progress').value=seen.size;$('#score').textContent=seen.size===9?'LAB COMPLETE!':seen.size+' / 9 EXPLORED';$('#page').textContent='0'+(current+1)+' / 09'}
-$('#next').onclick=()=>go((current+1)%9);$('#prev').onclick=()=>go((current+8)%9);window.onhashchange=()=>{render();if(scrollY>200||innerWidth<650)$('article').scrollIntoView()};render()
+const cv=$('canvas'),g=cv.getContext('2d'),dlg=$('dialog'),keys=[[0,-1],[-1,0],[0,1],[1,0]],spots=data.map((_,i)=>[2+i%3*5,3+Math.floor(i/3)*3])
+let x=7,y=11,route=[],goal=-1,face=1,step=0,held=-1,last=0,walk=0
+function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
+function label(s,x,y,c){g.fillStyle=c;g.font='12px game,monospace';g.textAlign='center';g.fillText(s,x,y)}
+const ink='#10112f',aqua='#65ffea',gold='#ffce61'
+function valid(a,b){return a>=0&&a<15&&b>=2&&b<12&&!spots.some(([u,v])=>Math.abs(a-u)<=1&&b===v)}
+function near(){return spots.findIndex(([a,b])=>Math.abs(x-a)<=1&&Math.abs(y-b)===1)}
+function progress(){$('progress').value=seen.size;$('#score').textContent=seen.size===9?'LAB COMPLETE!':seen.size+' / 9 FOUND'}
+function openSource(i){
+ route=[];held=goal=-1;seen.add(i);progress()
+ let [title,cite,body,...links]=data[i]
+ $('article').innerHTML='<small>FLASK 0'+(i+1)+' / POSTER REFERENCE</small><h2>'+title+'</h2><address>'+cite+'</address><p>'+body+'</p>'+links.map(([l,u])=>'<a target="_blank" rel="noopener" href="'+u+'">'+l+' ↗</a>').join('')
+ if(!dlg.open)dlg.showModal()
+ dlg.scrollTop=0
+}
+function hash(){if(/^#ref[1-9]$/.test(location.hash))openSource(+location.hash.at(-1)-1)}
+onhashchange=hash;$('#close').onclick=()=>dlg.close()
+dlg.onclose=()=>{if(location.hash)history.replaceState(null,'',location.pathname);cv.focus({preventScroll:true})}
+data.forEach(([t],i)=>$('#list').innerHTML+='<a href="#ref'+(i+1)+'">0'+(i+1)+' · '+t+'</a>')
+function move(a,b){if(!valid(a,b))return;if(a!==x)face=Math.sign(a-x);x=a;y=b;step++;walk=performance.now()+110}
+function direct(i){route=[];goal=-1;move(x+keys[i][0],y+keys[i][1])}
+function find(a,b,i){
+ let q=[[x,y,[]]],visited=new Set()
+ while(q.length){let [u,v,p]=q.shift(),key=u+15*v;if(visited.has(key))continue;visited.add(key)
+ if(u===a&&v===b){route=p;goal=i;return}
+ for(let [dx,dy] of keys)if(valid(u+dx,v+dy))q.push([u+dx,v+dy,p.concat([[u+dx,v+dy]])])
+ }}
+cv.onpointerdown=e=>{let r=cv.getBoundingClientRect(),u=(e.clientX-r.left)*300/r.width,v=(e.clientY-r.top)*240/r.height
+ let i=spots.findIndex(([a,b])=>Math.abs(u-a*20-10)<31&&v>b*20-19&&v<b*20+20)
+ if(i>=0)find(spots[i][0],spots[i][1]+1,i);else if(valid(u/20|0,v/20|0))find(u/20|0,v/20|0,-1)}
+function use(){let i=near();if(i>=0)openSource(i);else{let n=spots.map(([u,v],j)=>[j,Math.abs(u-x)+Math.abs(v-y)]).filter(([j])=>seen.size===9||!seen.has(j)).sort((a,b)=>a[1]-b[1])[0][0];find(spots[n][0],spots[n][1]+1,n)}}
+$('#action').onclick=use
+function start(i){held=i;direct(i);last=performance.now()+90}
+document.querySelectorAll('#pad button').forEach((b,i)=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);start(i)};b.onlostpointercapture=()=>held=-1;b.onclick=e=>{if(!e.detail)direct(i)}})
+function dir(e){return ['ArrowUp','ArrowLeft','ArrowDown','ArrowRight'].indexOf(e.key)>=0?['ArrowUp','ArrowLeft','ArrowDown','ArrowRight'].indexOf(e.key):'wasd'.indexOf(e.key.toLowerCase())}
+onkeydown=e=>{if(dlg.open||e.ctrlKey||e.metaKey||e.altKey)return;let i=dir(e);if(i>=0){e.preventDefault();if(!e.repeat)start(i)}else if(e.key.toLowerCase()==='e'&&!e.repeat)use()}
+onkeyup=e=>{if(dir(e)===held)held=-1};onblur=()=>held=-1
+const sprite=['    kkkkk   ','  kkbbbkbkk ',' kbbhhbbbbk ',' kbbbbbbbbkk',' kbbsssssbk ',' kbkwwkwwkk ',' kskcckccksk','  kssssssk  ','   kkrrkk   ','  kwwrrwwk  ',' kwwwaawwwk ',' kswgaagwsk ','  kwwwwwwk  ','   kkkkkk   ']
+const pal={k:'#110f34',b:'#512951',h:'#b65866',s:'#ffc28d',c:'#52f4ff',w:'#fff4de',r:'#fc616c',a:'#2eafab',g:'#94b6cf'}
+function frame(t){
+ if(!dlg.open&&t-last>120){last=t;if(held>=0)direct(held);else if(route.length)move(...route.shift());else if(goal>=0)openSource(goal)}
+ rect(0,0,300,240,ink)
+ for(let j=2;j<12;j++)for(let i=0;i<15;i++){rect(i*20,j*20,19,19,(i+j)%2?'#303459':'#343962');rect(i*20,j*20,19,1,'#494b75')}
+ for(let i=0;i<3;i++){let u=i*100;rect(u,0,98,37,'#34305d');rect(u,34,99,3,'#67518f');rect(u+22,3,56,27,ink)
+ if(i===1){rect(u+24,5,52,23,'#134956');label('LAB  09',u+50,20,aqua)}
+ else{for(let k=0;k<13;k++){let h=4+(k*7+i*5)%12;rect(u+24+k*4,28-h,4,h,'#665396');rect(u+25+k*4,30-h,1,2,gold);rect(u+24+k*4,6+(k*7)%8,1,1,'#fff')}rect(u+49,3,2,26,'#8679af')}
+ for(let l of [5,83]){rect(u+l,7,10,21,ink);rect(u+l+2,9,6,16,'#306f8c');rect(u+l+3,11,4,12,aqua)}}
+ for(let [u,v] of route)rect(u*20+9,v*20+10,3,3,aqua)
+ spots.forEach(([a,b],i)=>{let u=a*20+10,v=b*20,col=colors[i],active=near()===i
+ rect(u-30,v+2,60,19,ink);rect(u-29,v+5,58,12,'#4f4277');rect(u-30,v,60,4,active?gold:'#918bca')
+ for(let d of [-26,12]){rect(u+d,v+7,14,8,'#302b55');rect(u+d+4,v+8,6,2,'#a5a3d9')}
+ rect(u-10,v+4,20,13,ink);label('0'+(i+1),u,v+15,seen.has(i)?aqua:'#fff')
+ if(seen.has(i)){rect(u+15,v+10,2,2,aqua);rect(u+17,v+12,2,2,aqua);rect(u+19,v+10,2,2,aqua);rect(u+21,v+8,2,2,aqua)}
+ for(let d of [-23,16]){rect(u+d,v-6,7,6,'#9eb9d4');rect(u+d+1,v-4,5,3,'#5576a1');rect(u+d+1,v-8,5,2,'#242048')}
+ let f=v-2-Math.round(Math.sin(t/380+i))
+ rect(u-5,f-16,10,3,'#eafaff');rect(u-3,f-13,6,6,'#b8dcff')
+ for(let n=0;n<5;n++)rect(u-4-n,f-9+n*2,8+n*2,2,'#d8edff')
+ rect(u-5,f-6,10,5,col);rect(u-6,f-4,12,3,col);rect(u-4,f-5,2,2,'white')
+ rect(u+5,f-14-Math.floor((t/160+i)%6),2,2,col)
+ })
+ let u=x*20+10,v=y*20+18
+ rect(u-11,v-2,22,4,'#1b1c39');g.save();g.translate(u,v);g.scale(face,1)
+ for(let k of [-1,1])rect(k*5-3,-5,6,walk>t&&step%2===(k+1)/2?3:6,ink)
+ sprite.forEach((s,j)=>[...s].forEach((ch,i)=>{if(pal[ch])rect(i*2-12,j*2-31,2,2,pal[ch])}));g.restore()
+ let i=near(),msg=i<0?'Tap a flask or walk with WASD / arrows':data[i][0]
+ if($('#hint').textContent!==msg){$('#hint').textContent=msg;$('#action').textContent=i<0?'Find flask':'Open 0'+(i+1)+' [E]'}
+ requestAnimationFrame(frame)}
+progress();hash();requestAnimationFrame(frame)
 </script></html>
+
 
